@@ -1,4 +1,4 @@
-# WebNovel / Comic App
+#Comic App
 
 Ứng dụng đọc tiểu thuyết và truyện tranh phục vụ học tập, gồm Backend API,
 Admin Web và ứng dụng Mobile Android qua Expo.
