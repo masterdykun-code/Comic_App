@@ -15,6 +15,12 @@ Các chức năng có đăng ký/đăng nhập, thể loại, truyện NOVEL/COM
 upload ảnh Cloudinary, Import EPUB, yêu thích, bookmark, lịch sử/tiến độ đọc,
 đánh giá, bình luận, xếp hạng, cài đặt Reader, Coin và mở khóa chương VIP.
 
+## Tài liệu
+
+Chỉ mục đầy đủ ở [docs/README.md](docs/README.md): tài liệu theo module của
+Backend, Admin Web, Mobile, sơ đồ dữ liệu và checklist kiểm thử.
+Quy ước nhánh và commit ở [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Chuẩn bị
 
 - Node.js phù hợp từng package; Mobile khai báo phiên bản trong mobile/.nvmrc.
