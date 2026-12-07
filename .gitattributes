@@ -1,0 +1,42 @@
+# Chuẩn hóa line ending: repository lưu LF, Git tự chuyển đổi khi checkout
+# theo hệ điều hành của từng máy.
+* text=auto
+
+# Văn bản, mã nguồn, cấu hình
+*.md      text
+*.ts      text
+*.tsx     text
+*.js      text
+*.jsx     text
+*.json    text
+*.css     text
+*.scss    text
+*.html    text
+*.yml     text
+*.yaml    text
+*.sql     text
+*.prisma  text
+*.env*    text
+
+# Script shell luôn dùng LF để chạy được trên Linux/CI
+*.sh      text eol=lf
+
+# Tệp nhị phân không chuyển đổi line ending
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.webp    binary
+*.ico     binary
+*.pdf     binary
+*.zip     binary
+*.epub    binary
+*.ttf     binary
+*.otf     binary
+*.woff    binary
+*.woff2   binary
+*.keystore binary
+*.jks     binary
+*.apk     binary
+*.aab     binary
+*.jar     binary
