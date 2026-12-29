@@ -46,36 +46,17 @@ liệu còn lại để tra cứu nhanh.
 | Tài liệu | Nội dung |
 | --- | --- |
 | [admin-web/README.md](../admin-web/README.md) | Cài đặt và chạy giao diện quản trị |
-| [admin-web/CATALOG.md](../admin-web/CATALOG.md) | Quản lý danh mục |
-| [admin-web/STORIES.md](../admin-web/STORIES.md) | Quản lý truyện |
-| [admin-web/CHAPTERS.md](../admin-web/CHAPTERS.md) | Quản lý chương |
-| [admin-web/E2E-INTEGRATION.md](../admin-web/E2E-INTEGRATION.md) | Kiểm thử end-to-end |
 
 ## Mobile
 
-| Tài liệu | Nội dung |
+| Thành phần | Mã nguồn |
 | --- | --- |
-| [mobile/README.md](../mobile/README.md) | Cài đặt và chạy ứng dụng đọc |
-| [mobile/INTEGRATION.md](../mobile/INTEGRATION.md) | Kết nối ứng dụng với API |
-| [mobile/AUTH-LIBRARY.md](../mobile/AUTH-LIBRARY.md) | Thư viện xác thực phía ứng dụng |
-| [mobile/STORIES.md](../mobile/STORIES.md) | Màn hình truyện |
-| [mobile/READER.md](../mobile/READER.md) | Trình đọc chữ và truyện tranh |
-| [mobile/FEEDBACK-PROFILE.md](../mobile/FEEDBACK-PROFILE.md) | Đánh giá, bình luận và trang cá nhân |
-| [mobile/U05-READER-SETTINGS.md](../mobile/U05-READER-SETTINGS.md) | Cài đặt trình đọc |
-| [mobile/U06-COMIC-SETTINGS.md](../mobile/U06-COMIC-SETTINGS.md) | Cài đặt đọc truyện tranh |
-| [mobile/U08-BOOKMARKS.md](../mobile/U08-BOOKMARKS.md) | Đánh dấu trang |
-| [mobile/ANDROID-NATIVE.md](../mobile/ANDROID-NATIVE.md) | Phần Android native |
-| [mobile/ANDROID-DEMO.md](../mobile/ANDROID-DEMO.md) | Chuẩn bị bản demo trên Android |
-| [mobile/APK-BUILD-PLAN.md](../mobile/APK-BUILD-PLAN.md) | Kế hoạch đóng gói APK |
-| [mobile/NETWORK-DIAGNOSTICS.md](../mobile/NETWORK-DIAGNOSTICS.md) | Chẩn đoán lỗi kết nối mạng |
-
-## Kế hoạch và nghiên cứu
-
-| Tài liệu | Nội dung |
-| --- | --- |
-| [COMIC-API-RESEARCH.md](../COMIC-API-RESEARCH.md) | Khảo sát nguồn dữ liệu truyện tranh |
-| [OTRUYEN-INTEGRATION-PLAN.md](../OTRUYEN-INTEGRATION-PLAN.md) | Kế hoạch tích hợp nguồn OTruyen |
-| [FEATURE-IMPLEMENTATION-PLAN.md](../FEATURE-IMPLEMENTATION-PLAN.md) | Kế hoạch triển khai tính năng |
+| Cấu hình kết nối mẫu | [mobile/.env.example](../mobile/.env.example) |
+| Trình đọc NOVEL và COMIC | [reader](../mobile/src/features/reader) |
+| Giá sách và dấu trang | [library](../mobile/src/features/library), [bookmarks](../mobile/src/features/bookmarks) |
+| Bình luận và đánh giá | [feedback](../mobile/src/features/feedback) |
+| Ví Coin | [coins](../mobile/src/features/coins) |
+| Kiểm thử | [mobile/tests](../mobile/tests) |
 
 ## Quy ước
 
