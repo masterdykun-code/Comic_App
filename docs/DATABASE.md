@@ -106,6 +106,8 @@ Schema đặt chỉ mục theo các truy vấn thực tế, ví dụ:
 - `chapters(story_id, publish_status, chapter_number)` cho mục lục chương.
 - `reading_history(user_id, story_id, read_at DESC)` cho lịch sử đọc gần đây.
 - `comments(story_id, status, created_at DESC)` cho danh sách bình luận.
+- `comments(parent_id, story_id, status, created_at, id)` cho danh sách và đếm
+  trả lời của một bình luận gốc.
 - `coin_transactions(user_id, created_at DESC, id DESC)` cho sổ cái Coin.
 
 Khi thêm truy vấn mới có điều kiện lọc hoặc sắp xếp thường dùng, cân nhắc bổ

@@ -286,6 +286,7 @@ model Comment {
 
   @@unique([id, storyId])
   @@index([parentId, storyId])
+  @@index([parentId, storyId, status, createdAt, id])
   @@index([userId])
   @@index([storyId, status, createdAt(sort: Desc)])
   @@map("comments")
