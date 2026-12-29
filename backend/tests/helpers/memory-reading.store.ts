@@ -12,6 +12,7 @@ export class MemoryReadingStore implements ReadingStore {
   favoriteRows: Owned<FavoriteEntry>[] = [];
   progressRows: Owned<ProgressEntry>[] = [];
   historyRows: Owned<HistoryEntry>[] = [];
+  unlocked = new Set<string>();
   failCode: string | undefined;
   failCommit = false;
   calls = 0;
@@ -34,6 +35,12 @@ export class MemoryReadingStore implements ReadingStore {
   private adapter(): ReadingTransaction {
     return {
       activeUser: async (id) => this.auth.users.get(id)?.status === 'ACTIVE',
+      canReadChapter: async (chapterId, userId) => {
+        if (!userId) return false;
+        const user = this.auth.users.get(userId);
+        if (!user || user.status !== 'ACTIVE') return false;
+        return user.role === 'ADMIN' || this.unlocked.has(`${userId}:${chapterId}`);
+      },
       story: async (id) => this.stories.get(id) ?? null,
       chapter: async (id, storyId) => {
         const c = this.chapters.get(id); return c?.storyId === storyId ? c : null;
