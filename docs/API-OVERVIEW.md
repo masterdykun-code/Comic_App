@@ -54,7 +54,7 @@ Cột **Quyền** dùng ba mức:
 | Method | Đường dẫn | Quyền | Ghi chú |
 | --- | --- | --- | --- |
 | GET | `/stories` | Công khai | Danh sách truyện đã xuất bản, lọc và tìm kiếm qua query |
-| GET | `/stories/rankings` | Công khai | Bảng xếp hạng theo khoảng thời gian |
+| GET | `/stories/rankings` | Công khai | Bảng xếp hạng theo `kind=reads\|rating\|updated` (mặc định `reads`), lọc `type` tùy chọn |
 | GET | `/stories/:id` | Công khai | Chi tiết truyện |
 | POST | `/stories` | ADMIN | Tạo truyện ở trạng thái nháp |
 | PATCH | `/stories/:id` | ADMIN | Cập nhật truyện |
@@ -76,6 +76,7 @@ Cột **Quyền** dùng ba mức:
 | PATCH | `/admin/chapters/:id` | ADMIN | Sửa chương |
 | PUT | `/admin/chapters/:id/pages` | ADMIN | Ghi đè danh sách ảnh của chương truyện tranh |
 | PATCH | `/admin/chapters/:id/publish` | ADMIN | Xuất bản chương |
+| DELETE | `/admin/chapters/:id` | ADMIN | Xóa chương kèm xác nhận và phiên bản hiện tại |
 
 ## Coin và chương VIP
 
@@ -86,7 +87,7 @@ Cột **Quyền** dùng ba mức:
 | GET | `/me/coins` | Đăng nhập | Số dư và lịch sử giao dịch, có phân trang |
 | GET | `/me/coins/tasks` | Đăng nhập | Danh sách nhiệm vụ nhận Coin |
 | POST | `/me/coins/check-in` | Đăng nhập | Điểm danh nhận Coin trong ngày |
-| POST | `/me/coins/missions/:kind/claim` | Đăng nhập | Nhận thưởng nhiệm vụ; `kind` là `READ_THREE` hoặc `FAVORITE` |
+| POST | `/me/coins/missions/:kind/claim` | Đăng nhập | Nhận thưởng nhiệm vụ; `kind` là `READ_THREE`, `READ_TEN`, `FAVORITE` hoặc `BOOKMARK` |
 
 ## Thư viện cá nhân
 
@@ -114,12 +115,12 @@ Tất cả endpoint dưới đây cần đăng nhập và chỉ trả dữ liệ
 | --- | --- | --- | --- |
 | GET | `/stories/:storyId/comments` | Công khai | Bình luận gốc, sắp xếp mới nhất |
 | GET | `/comments/:id/replies` | Công khai | Trả lời của một bình luận |
-| POST | `/stories/:storyId/comments` | Đăng nhập | Gửi bình luận hoặc trả lời, có giới hạn tần suất |
-| PATCH | `/comments/:id` | Đăng nhập | Sửa bình luận của mình |
-| DELETE | `/comments/:id` | Đăng nhập | Xóa bình luận của mình |
-| GET | `/stories/:storyId/ratings` | Công khai | Đánh giá của truyện |
-| PUT | `/stories/:storyId/my-rating` | Đăng nhập | Gửi hoặc cập nhật đánh giá |
-| DELETE | `/stories/:storyId/my-rating` | Đăng nhập | Xóa đánh giá của mình |
+| POST | `/stories/:storyId/comments` | Đăng nhập | Gửi bình luận gốc kèm `score` 1–5 hoặc trả lời, có giới hạn tần suất |
+| PATCH | `/comments/:id` | Đăng nhập | Không hỗ trợ sửa; luôn trả 403 `FEEDBACK_IMMUTABLE` |
+| DELETE | `/comments/:id` | Đăng nhập | Không hỗ trợ xóa; luôn trả 403 `FEEDBACK_IMMUTABLE` |
+| GET | `/stories/:storyId/ratings` | Công khai | Đánh giá của truyện và tổng hợp điểm từ bình luận gốc |
+| PUT | `/stories/:storyId/my-rating` | Đăng nhập | Không hỗ trợ; trả 403 `USE_RATED_COMMENTS`, hãy gửi bình luận có `score` |
+| DELETE | `/stories/:storyId/my-rating` | Đăng nhập | Không hỗ trợ xóa; luôn trả 403 `FEEDBACK_IMMUTABLE` |
 
 ## Quản trị người dùng và kiểm duyệt
 
@@ -136,6 +137,7 @@ Tất cả endpoint dưới đây cần đăng nhập và chỉ trả dữ liệ
 
 | Method | Đường dẫn | Quyền | Ghi chú |
 | --- | --- | --- | --- |
+| POST | `/uploads/avatar` | Đăng nhập | Upload ảnh đại diện của chính người dùng |
 | POST | `/admin/uploads/cover` | ADMIN | Upload ảnh bìa lên Cloudinary |
 | POST | `/admin/uploads/chapter-pages` | ADMIN | Upload ảnh trang chương |
 | POST | `/admin/epub-imports/preview` | ADMIN | Phân tích EPUB, trả bản xem trước |
@@ -150,7 +152,8 @@ Tất cả endpoint dưới đây cần đăng nhập và chỉ trả dữ liệ
 | --- | --- | --- |
 | 400 | `INVALID_BODY`, `INVALID_QUERY` | Dữ liệu gửi lên sai định dạng hoặc có trường lạ |
 | 401 | `UNAUTHORIZED` | Thiếu hoặc hết hạn access token |
-| 403 | `FORBIDDEN` | Không đủ vai trò, ví dụ tài khoản `USER` gọi API ADMIN |
+| 402 | `CHAPTER_LOCKED` | Chương VIP chưa được mở khóa hoặc chưa có quyền đọc |
+| 403 | `FORBIDDEN`, `FEEDBACK_IMMUTABLE`, `USE_RATED_COMMENTS` | Không đủ vai trò hoặc gọi thao tác sửa/xóa feedback không được hỗ trợ |
 | 404 | `NOT_FOUND` | Không tìm thấy tài nguyên hoặc đã bị ẩn |
 | 409 | `ACCOUNT_CONFLICT`, `CHAPTER_NUMBER_CONFLICT` | Trùng email/username khi đăng ký hoặc trùng số chương trong một truyện |
 | 429 | `RATE_LIMITED` | Vượt giới hạn tần suất của endpoint |
