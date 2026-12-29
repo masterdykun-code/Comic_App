@@ -1,28 +1,31 @@
 # Ratings and Comments
 
 This module reuses the existing Rating and Comment models and the shared Prisma
-Client. No schema, migration, Authentication behavior or other module changes
-are required. All mutations in automated tests use isolated memory/mock stores;
-the real webnovel_db is not seeded, modified or reset.
+Client. Ratings are now submitted as rated root comments; legacy Rating rows
+remain readable for compatibility. The `comment_scores` migration adds
+`comments.score` with a `1..5` CHECK constraint (nullable for legacy comments).
+All mutations in automated unit/HTTP tests use isolated memory/mock stores; the
+real `webnovel_db` is not seeded, modified or reset.
 
 ## API
 
 | Method | Path | Access / behavior |
 | --- | --- | --- |
 | GET | `/api/stories/:storyId/ratings` | Public, PUBLISHED Story only |
-| PUT | `/api/stories/:storyId/my-rating` | Authenticated owner; upsert |
-| DELETE | `/api/stories/:storyId/my-rating` | Authenticated owner; idempotent |
+| PUT | `/api/stories/:storyId/my-rating` | Authenticated; always 403 `USE_RATED_COMMENTS` |
+| DELETE | `/api/stories/:storyId/my-rating` | Authenticated; always 403 `FEEDBACK_IMMUTABLE` |
 | GET | `/api/stories/:storyId/comments` | Public visible root threads |
 | POST | `/api/stories/:storyId/comments` | Authenticated, PUBLISHED Story only |
 | GET | `/api/comments/:id/replies` | Public visible root's replies, paginated |
-| PATCH | `/api/comments/:id` | Owner only; visible comment/thread, PUBLISHED Story |
-| DELETE | `/api/comments/:id` | Owner only; leaf comments only |
+| PATCH | `/api/comments/:id` | Authenticated; always 403 `FEEDBACK_IMMUTABLE` |
+| DELETE | `/api/comments/:id` | Authenticated; always 403 `FEEDBACK_IMMUTABLE` |
 | PATCH | `/api/admin/comments/:id/moderate` | Active ADMIN only |
+| GET | `/api/admin/comments` | Active ADMIN only |
 
 All list APIs accept `page` (default 1), `limit` (default 20, maximum 100), and
-`sort=newest|oldest`. Defaults are newest for ratings/root comments and oldest
-for replies. Sorting uses creation time and UUID as a stable tie breaker.
-Editing a record does not change its creation order.
+`sort=newest|oldest` where noted. Defaults are newest for ratings/root comments
+and oldest for replies. Sorting uses creation time and UUID as a stable tie
+breaker.
 
 List responses use `{ success, message, data, pagination }`. Pagination includes
 `page`, `limit`, `total`, `totalPages`. All responses have `Cache-Control: no-store`
@@ -32,16 +35,11 @@ Guests may read public data; all mutations require the existing Bearer Access
 Token middleware. Client-supplied userId, role/status reassignment and foreign
 Story IDs in request bodies are rejected by strict Zod schemas.
 
-## Ratings
+## Ratings and scores
 
-PUT body: `{ "score": 5, "reviewText": "An enjoyable story" }`.
-Score must be an integer 1..5. Optional reviewText supports null (clear review)
-or a nonblank plain-text string up to 2000 UTF-16 code units. Omitting reviewText
-while updating preserves the previous review. Upsert uses the existing unique
-`(userId, storyId)` key; concurrent requests cannot create duplicate ratings.
-The last serialized PUT wins; no rating version protocol is introduced.
-
-GET includes `summary` independent of page size:
+Root comments require an integer `score` from 1 to 5. `GET
+/api/stories/:storyId/ratings` returns legacy Rating rows in `data` while
+`summary` combines legacy ratings with visible root comments that have a score:
 
 ```json
 {
@@ -52,21 +50,29 @@ GET includes `summary` independent of page size:
 ```
 
 The average is rounded to two decimal places. For no ratings it is null, with
-zero totals and all five star buckets present. Summary and page rows share one
-RepeatableRead transaction snapshot. Ratings include only record metadata and
-`user: { username, displayName, avatarUrl }`; no account IDs, email, role, hashes
-or tokens are exposed. Draft/missing Stories return 404 for public reads/PUT.
-DELETE removes only the authenticated user's rating, returning
-`{ removed: boolean }`; withdrawal is allowed even after the Story becomes DRAFT.
+zero totals and all five star buckets present. Hidden roots and replies, and
+replies without a score, never affect the summary. Summary and page rows share
+one RepeatableRead transaction snapshot. Legacy ratings include only record
+metadata and `user: { username, displayName, avatarUrl }`; no account IDs,
+email, role, hashes or tokens are exposed. Draft/missing Stories return 404 for
+public reads and writes.
+
+The legacy mutation endpoints are kept for older clients but are immutable:
+`PUT /api/stories/:storyId/my-rating` always returns 403 `USE_RATED_COMMENTS`
+telling the client to submit a rated comment instead, and `DELETE
+/api/stories/:storyId/my-rating` always returns 403 `FEEDBACK_IMMUTABLE`.
 
 ## Comments and replies
 
-POST body: `{ "content": "A comment", "parentId": null }`, with optional parentId
-for replies. PATCH body: `{ "content": "Updated text" }` only. Text is trimmed,
-nonblank and limited to 3000 UTF-16 code units. Control characters, invisible-only
-input and angle brackets/HTML are rejected. Newlines/tabs remain plain text.
-The API stores plain text; clients must render it as text instead of interpreting
-it as HTML. Validation does not attempt arbitrary HTML rewriting or sanitization.
+POST body: `{ "score": 4, "content": "Good story", "parentId": null }`.
+Root comments must include `score`; replies may target a visible root comment
+and their `score` is ignored (replies never change the story rating). PATCH body
+is validated as `{ "content": "Updated text" }` but the endpoint is disabled.
+Text is trimmed, nonblank and limited to 3000 UTF-16 code units. Control
+characters, invisible-only input and angle brackets/HTML are rejected.
+Newlines/tabs remain plain text. The API stores plain text; clients must render
+it as text instead of interpreting it as HTML. Validation does not attempt
+arbitrary HTML rewriting or sanitization.
 
 A reply must reference a VISIBLE root belonging to the same Story. Replying to a
 reply returns 400 `REPLY_DEPTH_EXCEEDED`; missing, hidden or cross-story parents
@@ -80,21 +86,17 @@ At most 100 roots and 20 replies/root are included in a root-list request.
 Hidden replies never contribute to public reply counts. Hidden roots suppress
 the entire thread, including visible children and the direct replies endpoint.
 Draft Story threads likewise return 404. No recursion or grandchildren are
-included in public responses.
+included in public responses. Public comment objects include `id`, `storyId`,
+`parentId`, `content`, `score` (null for legacy/reply rows), timestamps and
+`user: { username, displayName, avatarUrl }`.
 
-## Ownership, deletion and moderation
+## Immutability, deletion and moderation
 
-Only the owner can edit or delete, including when a non-owner happens to be an
-ADMIN. An owner cannot edit a hidden comment or a reply under a hidden root:
-409 `COMMENT_HIDDEN`. Editing cannot change status, parent, Story or ownership.
-
-The current schema has no deletedAt/deletion-state field. HIDDEN is reserved for
-moderation, not used as a pretend soft-delete flag. Therefore DELETE permanently
-removes an owned **leaf**, including a hidden leaf or one on a DRAFT Story. A
-comment with any replies, even hidden ones, returns 409 `COMMENT_HAS_REPLIES`.
-This preserves replies and never deletes someone else's content. Leaf deletion
-is not reversible; implementing recoverable deletion/tombstones would need a
-separate schema design and explicit migration approval.
+Submitted comments cannot be edited or deleted by any caller, including their
+owner or an ADMIN. `PATCH /api/comments/:id` and `DELETE /api/comments/:id`
+return 403 `FEEDBACK_IMMUTABLE` after authentication and request validation.
+This preserves discussion threads and rating history. Moderation is the only
+supported way to remove content from public view.
 
 Moderation body: `{ "status": "VISIBLE" }` or `{ "status": "HIDDEN" }`. Both
 middleware authorization and a transaction-time active ADMIN check are enforced.
@@ -104,12 +106,12 @@ a root does not rewrite its children's statuses. Restoring a root restores
 visibility of children that are themselves VISIBLE; hidden children stay hidden.
 Restoring a child under a hidden root does not expose it publicly.
 
-Create and edit share a limit of 10 attempts/minute per authenticated account,
-plus 60 attempts/minute per IP. Failed attempts also count. Token refresh does
+POST comments is rate limited to 10 attempts/minute per authenticated account
+plus 60 attempts/minute per IP; failed attempts also count. Token refresh does
 not reset the account key. Limits use the existing express-rate-limit MemoryStore,
 so they are per process and reset on restart; multiple application processes
 would need a shared rate-limit store for a global quota. Public reads and ADMIN
-moderation are not counted in the comment create/edit quota.
+moderation use separate limits.
 
 ## Concurrency and operational limits
 
@@ -117,8 +119,7 @@ Writes use a PostgreSQL transaction-scoped advisory lock per Story, with a
 separate namespace from reading/bootstrap locks. ReadCommitted ensures a fresh
 view after acquiring a waiting lock. Story row locks use FOR SHARE, matching the
 existing parent-before-child writer order and protecting publication checks.
-Rating upserts, reply creation, root deletion and moderation are serialized
-within a Story; a raced deletion/reply cannot orphan a reply. Comment identity
+Comment creation and moderation are serialized within a Story. Comment identity
 is resolved read-only, then the record is re-read inside the write transaction.
 
 Lock wait is bounded to 5 seconds and the transaction to 10 seconds. P2034 retries
@@ -128,14 +129,11 @@ All transactions roll back on exceptions.
 
 The lock protocol is cooperative; future direct SQL writers must preserve it.
 A particularly hot Story can contend because its feedback writes serialize.
-Concurrency and rollback tests use safe mocks, not a real PostgreSQL write/load
-test. No moderation audit log or recoverable deletion exists in the current
-schema; this implementation does not claim otherwise. Rating review moderation,
-comment likes and multi-criteria scores are outside this step.
+No moderation audit log or recoverable deletion exists in the current schema;
+this implementation does not claim otherwise. Rating review moderation, comment
+likes and multi-criteria scores are outside this scope.
 
 ## Files
-
-Created:
 
 - `src/types/feedback.types.ts`
 - `src/middlewares/feedback.validation.ts`
@@ -148,23 +146,12 @@ Created:
 - `src/controllers/comment.controller.ts`
 - `src/routes/rating.routes.ts`
 - `src/routes/comment.routes.ts`
+- `prisma/migrations/20261107000000_comment_scores/migration.sql`
 - `tests/helpers/memory-feedback.store.ts`
 - `tests/feedback.test.ts`
 - `tests/feedback.store.test.ts`
 - `docs/feedback.md`
 
-Updated: `src/app.ts` (mount routers) and `package.json` (test scripts).
-No new dependencies or environment variables are needed.
-
 Focused tests: `npm run test:feedback`. Full regression: `npm test`.
-
-## Verification on 2026-10-18
-
-- Prisma Validate/Generate, TypeScript and build passed.
-- Full suite: 229/229 passed, including 53 new feedback tests.
-- Migration Status: the two existing migrations are applied; schema up to date.
-- Real PostgreSQL READ ONLY smoke: rating aggregation, root/reply list queries,
-  and advisory-lock SQL succeeded. Final counts: users 1, stories 0, ratings 0,
-  comments 0; no fixtures were inserted into webnovel_db.
-- Existing backend on port 4000: health 200; absent Story/Comment public reads
-  return 404; unauthenticated rating/comment/moderation writes return 401.
+PostgreSQL integration checks must run only against `webnovel_test_db` using
+`backend/.env.integration`.
