@@ -1,4 +1,4 @@
-#Comic App
+# ComicApp
 
 Ứng dụng đọc tiểu thuyết và truyện tranh phục vụ học tập, gồm Backend API,
 Admin Web và ứng dụng Mobile Android qua Expo.
@@ -56,7 +56,8 @@ npm run db
 npm run dev
 ```
 
-API mặc định http://localhost:4000/api; health: GET /api/health.
+Với file mẫu, kiểm tra http://localhost:4100/api/health sau khi chạy Backend.
+Nếu thiếu PORT, server dùng 4000. Khi đổi cổng, cập nhật cả Admin Web và Mobile.
 Không chạy migrate reset hoặc db push để thay thế quy trình migration.
 Database đã có dữ liệu cần được sao lưu và kiểm tra trước khi thay đổi.
 
@@ -78,7 +79,7 @@ Copy-Item .env.example .env # Chỉ khi chưa có .env
 npm run dev
 ```
 
-Mặc định http://127.0.0.1:5173; VITE_API_BASE_URL trỏ Backend cổng 4000.
+Mặc định http://127.0.0.1:5173; VITE_API_BASE_URL trong file mẫu trỏ Backend cổng 4100.
 Xem thêm admin-web/README.md và các tài liệu module trong thư mục này.
 
 ## Mobile
@@ -92,10 +93,10 @@ npx expo start --lan
 ```
 
 Điện thoại cần cùng mạng với máy chạy Backend. Đặt EXPO_PUBLIC_API_BASE_URL
-thành http://IP_LAN_CUA_MAY:4000/api trong mobile/.env rồi khởi động lại Expo.
-Android Emulator thường dùng http://10.0.2.2:4000/api.
+thành http://IP_LAN_CUA_MAY:4100/api trong mobile/.env rồi khởi động lại Expo.
+Android Emulator thường dùng http://10.0.2.2:4100/api.
 Không dùng localhost trên điện thoại để chỉ máy tính.
-Xem mobile/README.md và mobile/ANDROID-NATIVE.md.
+Từ thư mục gốc có thể chạy Expo bằng `npm --prefix mobile run start -- --lan`.
 
 ## Kiểm tra
 

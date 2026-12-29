@@ -20,7 +20,7 @@ Copy-Item .env.example .env # Chỉ cần nếu .env chưa tồn tại; không g
 npm run dev
 ```
 
-Mở http://127.0.0.1:5173. Backend cần chạy riêng ở cổng 4000. Vite dùng strictPort,
+Mở http://127.0.0.1:5173. Theo file mẫu, Backend chạy riêng ở cổng 4100. Vite dùng strictPort,
 không tự chuyển sang cổng khác. Build và preview:
 
 ```powershell
@@ -38,7 +38,7 @@ Preview chạy tại http://127.0.0.1:4173. Máy hiện tại dùng Node.js 25.9
 `.env.example` và `.env` cục bộ:
 
 ```dotenv
-VITE_API_BASE_URL=http://localhost:4000/api
+VITE_API_BASE_URL=http://localhost:4100/api
 ```
 
 VITE_* là cấu hình công khai được đưa vào bundle. Không đặt JWT_SECRET,
