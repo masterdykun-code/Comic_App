@@ -1,4 +1,4 @@
-# WebNovel / Comic App
+#Comic App
 
 Ứng dụng đọc tiểu thuyết và truyện tranh phục vụ học tập, gồm Backend API,
 Admin Web và ứng dụng Mobile Android qua Expo.
@@ -14,6 +14,12 @@ Admin Web và ứng dụng Mobile Android qua Expo.
 Các chức năng có đăng ký/đăng nhập, thể loại, truyện NOVEL/COMIC, chương,
 upload ảnh Cloudinary, Import EPUB, yêu thích, bookmark, lịch sử/tiến độ đọc,
 đánh giá, bình luận, xếp hạng, cài đặt Reader, Coin và mở khóa chương VIP.
+
+## Tài liệu
+
+Chỉ mục đầy đủ ở [docs/README.md](docs/README.md): tài liệu theo module của
+Backend, Admin Web, Mobile, sơ đồ dữ liệu và checklist kiểm thử.
+Quy ước nhánh và commit ở [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Chuẩn bị
 
