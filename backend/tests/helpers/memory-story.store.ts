@@ -30,9 +30,10 @@ export class MemoryStoryStore implements StoryStore {
         return user?.status === 'ACTIVE' && user.role === 'ADMIN';
       },
       list: async (query, admin) => {
+        const search = query.search?.toLowerCase();
         const found = [...this.stories.values()].filter((s) =>
           (admin ? !query.publishStatus || s.publishStatus === query.publishStatus : s.publishStatus === 'PUBLISHED') &&
-          (!query.search || s.title.toLowerCase().includes(query.search.toLowerCase())) &&
+          (!search || s.title.toLowerCase().includes(search) || s.authorName.toLowerCase().includes(search)) &&
           (!query.type || s.type === query.type) && (!query.status || s.status === query.status) &&
           (!query.genreId || s.genres.some((g) => g.id === query.genreId)));
         found.sort((a, b) => {

@@ -181,6 +181,21 @@ test('search, type, genre and status filters combine; pagination counts only pub
   assert.deepEqual(pastEnd.body.data, []); assert.equal(pastEnd.body.pagination.total, 2);
 }));
 
+test('search matches title or author name case-insensitively for public and admin lists', async () => fixture(async ({ request, create, publish }) => {
+  const byTitle = await create({ ...complete, title: 'Dragon Chronicle', authorName: 'Tac Gia A' }); await publish(byTitle.id);
+  const byAuthor = await create({ ...complete, title: 'Other Story', authorName: 'Dragon Writer' }); await publish(byAuthor.id);
+  const draft = await create({ ...complete, title: 'Dragon Draft', authorName: 'Dragon Editor' });
+  const first = await request('/api/stories?search=dragon&limit=1');
+  assert.equal(first.status, 200); assert.equal(first.body.pagination.total, 2);
+  const second = await request('/api/stories?search=dragon&limit=1&page=2');
+  assert.deepEqual(new Set([...first.body.data, ...second.body.data].map((s: any) => s.id)), new Set([byTitle.id, byAuthor.id]));
+  const admin = await request('/api/admin/stories?search=DRAGON', 'GET', undefined, 'admin');
+  assert.equal(admin.status, 200);
+  assert.deepEqual(new Set(admin.body.data.map((s: any) => s.id)), new Set([byTitle.id, byAuthor.id, draft.id]));
+  const literal = await create({ ...complete, title: 'Mixed', authorName: '100% Real_Author' }); await publish(literal.id);
+  const escaped = await request('/api/stories?search=%25%20Real_');
+  assert.deepEqual(escaped.body.data.map((s: any) => s.id), [literal.id]);
+}));
 test('newest, updated, title sorting are stable across page boundaries', async () => fixture(async ({ request, create, publish, store }) => {
   const a = await create({ ...complete, title: 'Same' }); await publish(a.id);
   const b = await create({ ...complete, title: 'Same' }); await publish(b.id);

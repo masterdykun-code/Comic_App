@@ -20,9 +20,13 @@ function transactionAdapter(tx: Prisma.TransactionClient): StoryTransaction {
       return Boolean(await tx.user.findFirst({ where: { id, role: 'ADMIN', status: 'ACTIVE' }, select: { id: true } }));
     },
     async list(query, admin) {
+      const search = query.search?.replace(/[\\%_]/g, '\\$&');
       const where: Prisma.StoryWhereInput = {
         publishStatus: admin ? query.publishStatus : 'PUBLISHED',
-        ...(query.search ? { title: { contains: query.search.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } } : {}),
+        ...(search ? { OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { authorName: { contains: search, mode: 'insensitive' } },
+        ] } : {}),
         ...(query.type ? { type: query.type } : {}),
         ...(query.status ? { status: query.status } : {}),
         ...(query.genreId ? { genres: { some: { genreId: query.genreId } } } : {}),

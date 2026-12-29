@@ -40,8 +40,9 @@ GET chi tiết công khai; không truy xuất passwordHash hoặc nội dung ch�
 Query danh sách:
 - `page`: mặc định 1, số nguyên dương.
 - `limit`: mặc định 20, từ 1–100; vượt 100 trả 400.
-- `search`: chuỗi 1–200 ký tự sau trim, tìm substring tên truyện không phân biệt
-  hoa thường. `%`, `_`, `\` được escape để tìm ký tự thật trong PostgreSQL LIKE.
+- `search`: chuỗi 1–200 ký tự sau trim, tìm substring theo tên truyện hoặc tên tác
+  giả, không phân biệt hoa thường. `%`, `_`, `\` được escape để tìm ký tự thật
+  trong PostgreSQL LIKE.
 - `type`: NOVEL/COMIC; `genreId`: UUID; `status`: ONGOING/COMPLETED.
 - `sort`: newest (mặc định, createdAt giảm dần), updated (updatedAt giảm dần),
   title (title tăng dần). Luôn dùng id tăng dần làm khóa sắp xếp phụ.
