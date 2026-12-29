@@ -27,6 +27,19 @@ trước buổi demo. Mỗi mục đánh dấu `[x]` sau khi đã chạy thử t
 - [ ] Đọc chương: chuyển chương trước/sau, lưu tiến độ đọc.
 - [ ] Chương VIP bị chặn khi tài khoản chưa mở khóa.
 
+## Ví Coin và quyền đọc VIP
+
+Dùng tài khoản USER và chương mẫu trên webnovel_test_db. Ghi lại số dư ban đầu.
+Chạy các bước mở khóa cho cả NOVEL và COMIC theo [API Coin](../backend/docs/coins-vip.md).
+
+- [ ] Điểm danh lần đầu trong ngày cộng 10 Coin. Thử lại cùng ngày, số dư và số giao dịch không tăng thêm.
+- [ ] Trước khi mua, GET /api/chapters/:id trả 402 CHAPTER_LOCKED, không lộ nội dung chữ hoặc URL ảnh.
+- [ ] Khi thiếu Coin, yêu cầu mở khóa không làm thay đổi số dư hoặc quyền đọc.
+- [ ] Khi giá gửi lên khác giá hiện tại, API trả 409 VIP_PRICE_CHANGED và không trừ Coin.
+- [ ] Xác nhận đúng giá khi đủ Coin. Kiểm tra số dư giảm đúng giá chương và có một giao dịch mua.
+- [ ] Mở lại chương đã mua, kiểm tra không có giao dịch mới.
+- [ ] Đổi sang tài khoản chưa mua trên cùng thiết bị, kiểm tra chương vẫn bị khóa.
+
 ## Tương tác người dùng
 
 - [ ] Yêu thích và bỏ yêu thích cập nhật ngay trên giao diện.
