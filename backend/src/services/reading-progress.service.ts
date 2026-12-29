@@ -17,7 +17,8 @@ export function createReadingProgressService(store?: ReadingStore, clock: () => 
         const first = { data: null, version, resume: 'FIRST_PUBLISHED_CHAPTER' as const };
         if (!saved) return first;
         const chapter = await tx.chapter(saved.chapterId, storyId, false);
-        if (!chapter || chapter.publishStatus !== 'PUBLISHED' || !validPublishedData(story, chapter)) return first;
+        if (!chapter || chapter.publishStatus !== 'PUBLISHED' || !validPublishedData(story, chapter) ||
+            (chapter.isVip && !await tx.canReadChapter?.(chapter.id, userId))) return first;
         // An ADMIN may shorten text or replace comic pages after a save. Normalize
         // only the response, retaining the stored version for optimistic writes.
         const data = { ...saved };

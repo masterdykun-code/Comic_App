@@ -103,7 +103,9 @@ removed, it falls back to the first existing page with scroll zero.
 `positionAdjusted: true` marks such a correction. GET does not write data.
 If the saved chapter is no longer public/readable, GET returns null data and
 the first-chapter state, preserving the saved `version` so a new public chapter
-can be saved. An unpublished Story returns 404. List endpoints filter by current
+can be saved. A VIP chapter the user cannot read (no unlock and not ADMIN)
+follows the same rule: GET hides the saved position, while PUT returns 402
+`CHAPTER_LOCKED`. An unpublished Story returns 404. List endpoints filter by current
 publication status; use GET detail to revalidate a selected resume position
 against editorial content changes.
 

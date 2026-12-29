@@ -204,6 +204,23 @@ test('hidden saved chapter returns safe first-chapter state with version so read
   store.chapters.get(draftChapter)!.publishStatus = 'PUBLISHED';
   assert.equal((await request(`${p}/${novel}`, 'PUT', { ...novelInput, chapterId: draftChapter, expectedUpdatedAt: r.body.version })).status, 200);
 }));
+test('VIP-locked saved chapter hides saved position until unlocked or admin', () => fixture(async ({ request, store, userIds }) => {
+  const saved = await request(`${p}/${novel}`, 'PUT', novelInput);
+  assert.equal(saved.status, 200);
+  store.chapters.get(novelChapter)!.isVip = true;
+  const locked = await request(`${p}/${novel}`);
+  assert.equal(locked.status, 200); assert.equal(locked.body.data, null);
+  assert.equal(locked.body.version, saved.body.version); assert.equal(locked.body.resume, 'FIRST_PUBLISHED_CHAPTER');
+  assert.equal((await request(`${p}/${novel}`, 'PUT', { ...novelInput, expectedUpdatedAt: saved.body.version })).status, 402);
+  store.unlocked.add(`${userIds.user}:${novelChapter}`);
+  const unlocked = await request(`${p}/${novel}`);
+  assert.equal(unlocked.body.resume, 'SAVED_POSITION'); assert.equal(unlocked.body.data.textOffset, 5);
+  store.unlocked.delete(`${userIds.user}:${novelChapter}`);
+  const adminSaved = await request(`${p}/${novel}`, 'PUT', { ...novelInput, expectedUpdatedAt: null }, 'admin');
+  assert.equal(adminSaved.status, 200);
+  const adminResume = await request(`${p}/${novel}`, 'GET', undefined, 'admin');
+  assert.equal(adminResume.body.resume, 'SAVED_POSITION'); assert.equal(adminResume.body.data.chapterId, novelChapter);
+}));
 test('history records chapter visits, debounces concurrent duplicates, permits later revisit', () => fixture(async ({ request, store, advance }) => {
   const results = await Promise.all([request(h, 'POST', { storyId: novel, chapterId: novelChapter }), request(h, 'POST', { storyId: novel, chapterId: novelChapter })]);
   assert.deepEqual(results.map((r) => r.status).sort(), [200, 201]); assert.equal(store.historyRows.length, 1);
